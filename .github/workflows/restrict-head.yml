@@ -1,0 +1,49 @@
+# This is a workflow to help you get started with Actions
+# This workflow is intended to check the HEAD branch of a Pull request.
+# It's purpose is to allow merging of certain branches only
+#
+# This workflow should be used in paralell with other Status checks
+
+name: Restrict HEAD Branch
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on pull request events but only for the main branch
+  #pull_request:
+  #  branches:
+  #    - main
+  workflow_dispatch:
+  
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  CheckHeadBranch:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_HEAD_REF: test  # Set your target head ref here
+    steps:
+      - name: Check HEAD Branch
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const headRef = context.payload.pull_request.head.ref;
+            const targetHeadRef = process.env.TARGET_HEAD_REF;
+            if (headRef === targetHeadRef) {
+              return 0;
+            } else {
+              const issueNumber = context.issue.number;
+              const commentBody = `Sorry, merges to this branch are only accepted from the \`${targetHeadRef}\` branch.`;
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body: commentBody
+              });
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: issueNumber,
+                state: 'closed'
+              });
+              process.exit(1);
+            }

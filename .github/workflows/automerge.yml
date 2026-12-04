@@ -1,0 +1,30 @@
+# # This is a workflow to automatically set auto-merge on pull requests
+# 
+# name: AutoMerge
+# 
+# on:
+#   pull_request:
+#     branches:
+#       - main
+#       - feature-branch # change this branch name as needed
+# 
+# jobs:
+#   set-auto-merge: # job name must be a key, not a value
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Enable auto-merge for PR
+#         uses: actions/github-script@v7
+#         with:
+#           script: |
+#             const pr = await github.rest.pulls.get({
+#               owner: context.repo.owner,
+#               repo: context.repo.repo,
+#               pull_number: context.issue.number,
+#             });
+#             await github.graphql(`
+#               mutation($pullRequestId:ID!) {
+#                 enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: MERGE}) {
+#                   pullRequest { number autoMergeRequest { enabledAt } }
+#                 }
+#               }
+#             `, { pullRequestId: pr.data.node_id });

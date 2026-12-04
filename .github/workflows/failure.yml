@@ -1,0 +1,50 @@
+# This is a basic workflow to help you get started with Actions
+# This workflow is intended to "always fail". It's purpose is to use to test branch protection rules. In order to make a status
+# required, it must have been successful in the previous 7 days. Running it manually will always pass, satisfying this requirement
+# otherwise, it will always fail. 
+
+name: Always Fail
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the master branch
+  merge_group: #needed for merge queue
+  push:
+    branches:
+       - main 
+       - feature-branch #change this branch name as needed
+  pull_request:
+    branches:
+       - main 
+       - feature-branch #change this branch name as needed
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+   FailingStatusCheck: # This workflow contains a single job called "failingcheck"
+      runs-on: ubuntu-latest    
+      steps: # Steps represent a sequence of tasks that will be executed as part of the job
+      
+      # Runs a single command using the runners shell
+      - name: Run a one-line script
+        run: echo Hello, world!
+ 
+      # Runs a set of commands using the runners shell
+      - name: Run a multi-line script
+        run: |
+          sleep 10
+          echo Add other actions to build,
+          echo test, and deploy your project.
+
+      - name: Determine trigger and set exit code
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]
+          then
+            echo "This was triggered manually"
+            exit 0
+          else
+            echo "This was triggered by ${ { github.event_name }}"
+            exit 1
+          fi
